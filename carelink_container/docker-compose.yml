@@ -1,0 +1,11 @@
+services:
+  carelink-proxy:
+    build: .
+    container_name: carelink-proxy
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./logindata.json:/app/logindata.json:ro
+    # keep it idle so you can exec in
+    command: ["bash","-lc","sleep infinity"]
+    restart: unless-stopped

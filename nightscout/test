@@ -1,0 +1,7 @@
+curl -X POST "http://127.0.0.1/api/v1/devicestatus?token=upload1-535debd0b2e7f3ef" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "device": "phone:Pixel",
+        "uploaderBattery": 87,
+        "created_at": "2025-09-20T19:30:00Z"
+      }'

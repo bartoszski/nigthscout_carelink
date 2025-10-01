@@ -1,0 +1,50 @@
+version: "3.8"
+
+services:
+
+  mongo:
+    image: mongo:4.4
+    command: ["mongod","--wiredTigerCacheSizeGB","0.3","--bind_ip","0.0.0.0"]
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    networks: [ns]
+
+  nightscout:
+    image: nightscout/cgm-remote-monitor:latest
+    depends_on: [mongo]
+    restart: unless-stopped
+    environment:
+      MONGO_CONNECTION: mongodb://mongo:27017/nightscout
+      API_SECRET: ${API_SECRET}
+      TZ: ${TZ}
+      DISPLAY_UNITS: mg/dl
+      BASE_URL: https://${DOMAIN}
+      INSECURE_USE_HTTP: "false"
+    networks: [ns]
+    # NOTE: no ports exposed — Caddy will publish 80/443
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [nightscout]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [ns]
+
+networks:
+  ns:
+
+volumes:
+  mongo-data:
+  caddy-data:
+  caddy-config:
+

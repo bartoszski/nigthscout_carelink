@@ -1,0 +1,9 @@
+{
+    email {env.ACME_EMAIL}
+}
+
+{$DOMAIN} {
+    encode gzip
+    reverse_proxy nightscout:1337
+}
+ 
